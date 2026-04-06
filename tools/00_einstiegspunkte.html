@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Einstiegspunkte | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;color:#434342;min-height:100vh}
+header{background:#525399;color:#fff;padding:20px 32px}
+header h1{font-size:1.3rem;font-weight:700;letter-spacing:.3px}
+header p{font-size:.85rem;opacity:.82;margin-top:5px}
+.container{max-width:860px;margin:0 auto;padding:24px 16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:10px;border:2px solid #e2e6ea;padding:20px;transition:all .18s;position:relative}
+.card-num{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#525399;margin-bottom:8px}
+.card h3{font-size:1.05rem;font-weight:700;margin-bottom:12px;line-height:1.3}
+.card-section{margin-bottom:10px}
+.card-section-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#999;margin-bottom:3px}
+.card-section p{font-size:.82rem;color:#555;line-height:1.45}
+.confirm{display:none;background:#f4f4ff;border:1px solid #525399;border-radius:8px;padding:16px 20px;margin-top:20px;text-align:center}
+.confirm.visible{display:block}
+.confirm p{font-size:.9rem;color:#525399;font-weight:600;margin-bottom:4px}
+.confirm .sub{font-size:.8rem;color:#888;font-weight:400}
+.live-box{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:18px 20px;margin-top:20px}
+.live-box h4{font-size:.85rem;font-weight:700;color:#525399;margin-bottom:12px}
+.live-bar-group{margin-bottom:14px}
+.live-bar-header{font-size:.78rem;font-weight:600;color:#555;margin-bottom:3px}
+.live-bar-content{display:flex;align-items:center;gap:12px}
+.live-bar-rows{flex:1;display:flex;flex-direction:column;gap:2px}
+.live-bar-row{display:flex;align-items:center;gap:4px}
+.live-bar-score{font-size:.6rem;font-weight:700;color:#999;width:10px;text-align:center}
+.live-bar-track{height:18px;background:#f0f0f5;border-radius:3px;overflow:hidden;flex:1}
+.live-bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:.65rem;font-weight:700;color:#fff;transition:width .5s ease}
+.live-bar-stats{font-size:.78rem;font-weight:600;color:#555;white-space:nowrap}
+
+.live-total{font-size:.75rem;color:#aaa;margin-top:8px;text-align:right}
+.offline-note{font-size:.75rem;color:#aaa;text-align:center;margin-top:8px;font-style:italic}
+.score-row{display:flex;gap:8px;margin-top:14px}
+.score-btn{flex:1;border:2px solid #e0e4e8;border-radius:7px;background:#fff;cursor:pointer;padding:8px 6px;text-align:center;transition:all .15s;font-family:inherit;font-size:.75rem;font-weight:600;color:#555}
+.score-btn:hover{border-color:#525399;background:#f4f4ff}
+.score-btn.active[data-score="0"]{border-color:#C94040;background:#fff5f5;color:#C94040}
+.score-btn.active[data-score="1"]{border-color:#CEB200;background:#fffbee;color:#B89600}
+.score-btn.active[data-score="2"]{border-color:#399477;background:#f0faf6;color:#399477}
+.reset-btn{display:block;margin:24px auto 0;padding:8px 20px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#888;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .15s}
+.reset-btn:hover{border-color:#C94040;color:#C94040}
+</style>
+</head>
+<body>
+<header>
+  <h1>Einstiegspunkte &mdash; Bewerten Sie jeden Bereich</h1>
+  <p>HSG EMBE 2026 &middot; Wie leistungsf&auml;hig ist Ihre Organisation in jedem Bereich?</p>
+</header>
+<div class="container">
+  <div class="cards" id="cards"></div>
+  <div class="confirm" id="confirm">
+    <p>Ihre Bewertung wurde gespeichert.</p>
+    <div class="sub">Fliesst in die n&auml;chsten Tools ein.</div>
+  </div>
+  <div class="live-box" id="live-box">
+    <h4>Live-Verteilung</h4>
+    <div id="live-bars"></div>
+    <div class="live-total" id="live-total"></div>
+    <div class="offline-note" id="offline-note" style="display:none">Offline-Modus — Live-Verteilung nicht verf&uuml;gbar</div>
+  </div>
+  <button class="reset-btn" onclick="resetEinstieg()">Bewertung zur&uuml;cksetzen</button>
+</div>
+<script src="shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js" onerror="window.__SB_OFFLINE=true"></script>
+<script>
+renderNavBar('einstieg');
+
+var ENTRIES = [
+  {id:1, title:'Entscheidungsgeschwindigkeit',
+   see:'Entscheidungen dauern Wochen. Gremien vermehren sich. Eskalation als Standard.',
+   real:'Fehlende Entscheidungsrechte und -matrix erzeugen Stillstand \u2014 nicht die Komplexit\u00e4t der Frage.'},
+  {id:2, title:'Informationsfluss',
+   see:'Bad News werden gefiltert. Top-Management erf\u00e4hrt Probleme zu sp\u00e4t.',
+   real:'Ohne algedonische Kan\u00e4le erreicht Wahrheit die Steuerungsebene verz\u00f6gert oder gar nicht.'},
+  {id:3, title:'Ressourcenfluss',
+   see:'Alles hat Priorit\u00e4t. Change-Projekte k\u00e4mpfen um dieselben Leute.',
+   real:'Ohne explizite Change-Kapazit\u00e4t und WIP-Limits wird Change zur unsichtbaren Nebenbesch\u00e4ftigung.'},
+  {id:4, title:'Strategieentwicklung',
+   see:'Strategiepapiere existieren. Quartalsreviews finden statt. Trotzdem passiert wenig.',
+   real:'Fehlender Operations-Rhythmus trennt Strategie von Ausf\u00fchrung \u2014 es fehlt die Kadenz.'}
+];
+
+var SCORE_LABELS = ['0 \u2014 dysfunktional', '1 \u2014 entwickelt', '2 \u2014 leistungsf\u00e4hig'];
+var scores = {};
+var cardsEl = document.getElementById('cards');
+
+ENTRIES.forEach(function(e) {
+  var card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + e.id;
+  card.innerHTML =
+    '<div class="card-num">Einstiegspunkt ' + e.id + '</div>' +
+    '<h3>' + e.title + '</h3>' +
+    '<div class="card-section"><div class="card-section-label">Was wir sehen</div><p>' + e.see + '</p></div>' +
+    '<div class="card-section"><div class="card-section-label">Was wirklich passiert</div><p>' + e.real + '</p></div>' +
+    '<div class="score-row">' +
+      SCORE_LABELS.map(function(label, s) {
+        return '<button class="score-btn" data-entry="' + e.id + '" data-score="' + s + '" onclick="setScore(' + e.id + ',' + s + ',this)">' + label + '</button>';
+      }).join('') +
+    '</div>';
+  cardsEl.appendChild(card);
+});
+
+function setScore(entryId, score, btn) {
+  scores[entryId] = score;
+  document.querySelectorAll('[data-entry="' + entryId + '"]').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  EMBE.set('entry_point', scores);
+  writeVote(scores);
+  renderLiveBars(mergeLocalVote(latestVotes));
+
+  var allRated = ENTRIES.every(function(e) { return scores[e.id] !== undefined; });
+  var confirmEl = document.getElementById('confirm');
+  if (allRated) {
+    confirmEl.classList.add('visible');
+  } else {
+    confirmEl.classList.remove('visible');
+  }
+}
+
+// Supabase
+var sb = null;
+var latestVotes = {};
+
+function mergeLocalVote(votes) {
+  var merged = Object.assign({}, votes);
+  if (Object.keys(scores).length > 0) {
+    var pid = EMBE.getParticipantId();
+    merged[pid] = scores;
+  }
+  return merged;
+}
+
+function rowsToVotes(rows) {
+  var votes = {};
+  rows.forEach(function(r) { votes[r.participant_id] = r.scores; });
+  return votes;
+}
+
+function initSupabase() {
+  sb = EMBE.initSupabase();
+  if (!sb) {
+    document.getElementById('offline-note').style.display = 'block';
+    return false;
+  }
+  listenVotes();
+  return true;
+}
+
+function resetEinstieg() {
+  if (!confirm('Bewertung zur\u00fccksetzen?')) return;
+  scores = {};
+  document.querySelectorAll('.score-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('confirm').classList.remove('visible');
+  localStorage.removeItem('embe_entry_point');
+  if (sb) {
+    var pid = EMBE.getParticipantId();
+    var sid = EMBE.getSessionId();
+    sb.from('votes').delete().eq('session_id', sid).eq('participant_id', pid);
+  }
+  renderLiveBars(mergeLocalVote(latestVotes));
+}
+
+function writeVote(scoresObj) {
+  if (!sb) return;
+  var pid = EMBE.getParticipantId();
+  var sid = EMBE.getSessionId();
+  sb.from('votes').upsert({
+    session_id: sid, participant_id: pid,
+    scores: scoresObj, updated_at: new Date().toISOString()
+  }).then(function(res) {
+    if (res.error) {
+      console.error('Supabase write failed:', res.error);
+      document.getElementById('offline-note').style.display = 'block';
+      document.getElementById('offline-note').textContent =
+        'Speichern fehlgeschlagen \u2014 Daten nur lokal gesichert.';
+    }
+  });
+}
+
+function fetchAndRenderVotes() {
+  if (!sb) return;
+  var sid = EMBE.getSessionId();
+  sb.from('votes').select('*').eq('session_id', sid).then(function(res) {
+    if (res.data) {
+      latestVotes = rowsToVotes(res.data);
+      renderLiveBars(mergeLocalVote(latestVotes));
+    }
+  });
+}
+
+function listenVotes() {
+  if (!sb) return;
+  var sid = EMBE.getSessionId();
+  fetchAndRenderVotes();
+  sb.channel('votes:' + sid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'votes', filter: 'session_id=eq.' + sid }, function() {
+      fetchAndRenderVotes();
+    })
+    .subscribe();
+}
+
+function renderLiveBars(votes) {
+  var COLORS = ['#C94040', '#CEB200', '#399477'];
+  var sums = [0, 0, 0, 0];
+  var counts = [0, 0, 0, 0];
+  var dist = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  var participants = 0;
+  Object.keys(votes).forEach(function(pid) {
+    var v = votes[pid];
+    if (!v || typeof v !== 'object') return;
+    if (v.choice !== undefined) return;
+    var hasAny = false;
+    ENTRIES.forEach(function(e, i) {
+      var s = v[e.id];
+      if (s !== undefined && s !== null) {
+        sums[i] += s;
+        counts[i]++;
+        dist[i][s]++;
+        hasAny = true;
+      }
+    });
+    if (hasAny) participants++;
+  });
+
+  var barsEl = document.getElementById('live-bars');
+  barsEl.innerHTML = ENTRIES.map(function(e, i) {
+    var n = counts[i];
+    var avg = n > 0 ? (sums[i] / n) : 0;
+    var statsLabel = n > 0 ? '\u00d8 ' + avg.toFixed(1) + ' (' + n + ')' : 'Keine Bewertungen';
+    var maxCount = Math.max(dist[i][0], dist[i][1], dist[i][2], 1);
+    var rows = '';
+    [0, 1, 2].forEach(function(s) {
+      var widthPct = (dist[i][s] / maxCount) * 100;
+      var label = dist[i][s] > 0 ? dist[i][s] : '';
+      rows += '<div class="live-bar-row">' +
+        '<div class="live-bar-score">' + s + '</div>' +
+        '<div class="live-bar-track"><div class="live-bar-fill" style="width:' + widthPct + '%;background:' + COLORS[s] + '">' + label + '</div></div>' +
+        '</div>';
+    });
+    return '<div class="live-bar-group">' +
+      '<div class="live-bar-header">' + e.title + '</div>' +
+      '<div class="live-bar-content">' +
+      '<div class="live-bar-rows">' + rows + '</div>' +
+      '<div class="live-bar-stats">' + statsLabel + '</div>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('live-total').textContent = participants + ' Teilnehmende';
+}
+
+// Init: restore from localStorage
+var saved = EMBE.get('entry_point');
+if (saved && typeof saved === 'object' && !saved.choice) {
+  scores = saved;
+  var allRated = true;
+  Object.keys(saved).forEach(function(k) {
+    var btn = document.querySelector('[data-entry="' + k + '"][data-score="' + saved[k] + '"]');
+    if (btn) btn.classList.add('active');
+  });
+  allRated = ENTRIES.every(function(e) { return scores[e.id] !== undefined; });
+  if (allRated) document.getElementById('confirm').classList.add('visible');
+}
+
+// Render bars (with any restored local vote)
+renderLiveBars(mergeLocalVote({}));
+initSupabase();
+
+// Re-sync saved scores to Supabase (covers votes lost to prior write failures)
+if (sb && Object.keys(scores).length > 0) {
+  writeVote(scores);
+}
+</script>
+</body>
+</html>

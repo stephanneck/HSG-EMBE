@@ -1,0 +1,38 @@
+{
+  "name": "hsg-embe",
+  "version": "1.0.0",
+  "description": "HSG EMBE Workshop Tools — Design Management & Changeorganisation",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/"
+  },
+  "keywords": [],
+  "author": "Stephan Neck",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^9.22.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.5"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stephanneck/HSG-EMBE"
+  },
+  "bugs": {
+    "url": "https://github.com/stephanneck/HSG-EMBE/issues"
+  },
+  "homepage": "https://github.com/stephanneck/HSG-EMBE#readme"
+}

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnose Map | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;color:#434342;min-height:100vh}
+header{background:#335C7C;color:#fff;padding:20px 32px}
+header h1{font-size:1.3rem;font-weight:700;letter-spacing:.3px}
+header p{font-size:.85rem;opacity:.82;margin-top:5px}
+.container{max-width:960px;margin:0 auto;padding:24px 16px}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.dt-card{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:18px;margin-bottom:14px;transition:box-shadow .15s}
+.dt-card:focus-within{box-shadow:0 2px 12px rgba(51,92,124,.15)}
+.dt-label{font-size:.75rem;font-weight:700;color:#335C7C;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.dt-question{font-size:1rem;font-weight:600;color:#434342;margin-bottom:14px;line-height:1.35}
+.score-row{display:flex;gap:8px}
+.score-btn{flex:1;border:2px solid #e0e4e8;border-radius:7px;background:#fff;cursor:pointer;padding:10px 6px;text-align:center;transition:all .15s;position:relative}
+.score-btn:hover{border-color:#335C7C;background:#f0f7ff}
+.score-num{display:block;font-size:1.5rem;font-weight:800;line-height:1}
+.score-name{display:block;font-size:.72rem;font-weight:700;margin:3px 0 5px}
+.score-desc{font-size:.7rem;color:#666;line-height:1.3;text-align:left}
+.score-btn[data-s="0"] .score-num{color:#C94040}
+.score-btn[data-s="1"] .score-num{color:#B89600}
+.score-btn[data-s="2"] .score-num{color:#2E8062}
+.score-btn[data-s="0"] .score-name{color:#C94040}
+.score-btn[data-s="1"] .score-name{color:#B89600}
+.score-btn[data-s="2"] .score-name{color:#2E8062}
+.score-btn.active[data-s="0"]{border-color:#C94040;background:#fff5f5}
+.score-btn.active[data-s="1"]{border-color:#CEB200;background:#fffbee}
+.score-btn.active[data-s="2"]{border-color:#399477;background:#f0faf6}
+.radar-panel{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:20px;position:sticky;top:20px}
+.radar-panel h3{font-size:.95rem;font-weight:700;color:#335C7C;margin-bottom:3px}
+.radar-panel .sub{font-size:.78rem;color:#666;margin-bottom:16px}
+svg.radar{width:100%;height:auto;display:block}
+.legend{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:.75rem}
+.leg{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.result{margin-top:16px;background:#f0f7ff;border-left:3px solid #335C7C;border-radius:0 6px 6px 0;padding:13px}
+.result h4{font-size:.85rem;font-weight:700;color:#335C7C;margin-bottom:8px}
+.prio-item{margin:6px 0 3px;font-size:.82rem;font-weight:600;color:#434342}
+.muster-tag{display:inline-block;background:#335C7C;color:#fff;border-radius:4px;padding:2px 7px;font-size:.72rem;font-weight:600;margin:2px 2px 2px 20px}
+.muster-tag.green{background:#399477}
+.placeholder{color:#999;font-size:.82rem}
+.reset-btn{display:block;margin:24px auto 0;padding:8px 20px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#888;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .15s}
+.reset-btn:hover{border-color:#C94040;color:#C94040}
+.live-box{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:18px 20px;margin-top:20px}
+.live-box h4{font-size:.85rem;font-weight:700;color:#335C7C;margin-bottom:12px}
+.live-bar-group{margin-bottom:14px}
+.live-bar-header{font-size:.78rem;font-weight:600;color:#555;margin-bottom:3px}
+.live-bar-content{display:flex;align-items:center;gap:12px}
+.live-bar-rows{flex:1;display:flex;flex-direction:column;gap:2px}
+.live-bar-row{display:flex;align-items:center;gap:4px}
+.live-bar-score{font-size:.6rem;font-weight:700;color:#999;width:10px;text-align:center}
+.live-bar-track{height:18px;background:#f0f0f5;border-radius:3px;overflow:hidden;flex:1}
+.live-bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:.65rem;font-weight:700;color:#fff;transition:width .5s ease}
+.live-bar-stats{font-size:.78rem;font-weight:600;color:#555;white-space:nowrap}
+.live-total{font-size:.75rem;color:#aaa;margin-top:8px;text-align:right}
+.offline-note{font-size:.75rem;color:#aaa;text-align:center;margin-top:8px;font-style:italic}
+.live-bar-you{font-size:.65rem;color:#335C7C;font-weight:700;margin-left:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Diagnose Map — Ihr Organisations-Fingerabdruck</h1>
+  <p>HSG EMBE 2026 · Design &amp; Management der Changeorganisation · Markieren Sie Ihren Score bei jedem der 5 Diagnosetools</p>
+</header>
+<div class="container">
+<div class="grid">
+  <div>
+    <div id="panel"></div>
+    <button class="reset-btn" onclick="resetDiagnose()">Diagnose zur&uuml;cksetzen</button>
+  </div>
+  <div class="radar-panel">
+    <h3>Ihr Scoring-Profil</h3>
+    <div class="sub">0 = sofort handeln · 1 = gezielt verbessern · 2 = verfeinern &amp; skalieren</div>
+    <svg class="radar" id="svg" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend">
+      <div class="leg"><span class="dot" style="background:#C94040"></span>Score 0</div>
+      <div class="leg"><span class="dot" style="background:#CEB200"></span>Score 1</div>
+      <div class="leg"><span class="dot" style="background:#399477"></span>Score 2</div>
+      <div class="leg" id="legend-group" style="display:none"><span class="dot" style="background:#999;border:1px dashed #666"></span><span id="legend-group-label">Gruppe &Oslash;</span></div>
+    </div>
+    <div class="result" id="result">
+      <h4>Priorität &amp; Muster-Empfehlung</h4>
+      <p class="placeholder">Markieren Sie alle 5 Scores für Empfehlungen.</p>
+    </div>
+  </div>
+</div>
+<div class="live-box" id="live-box">
+  <h4>Live-Verteilung</h4>
+  <div id="live-bars"></div>
+  <div class="live-total" id="live-total"></div>
+  <div class="offline-note" id="offline-note" style="display:none">Offline-Modus &mdash; Live-Verteilung nicht verf&uuml;gbar</div>
+</div>
+</div>
+<script src="shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js" onerror="window.__SB_OFFLINE=true"></script>
+<script>
+const DTS=[
+  {id:'dt1',axis:'Entscheidungsrechte',q:'Wo stecken die Entscheidungen?',tag:'DT #1 — Entscheidungsrechte',
+   scores:[
+    {n:'0',name:'Dysfunktional',d:'Entscheidungen stapeln sich bei wenigen; kein RASIC; alles eskaliert'},
+    {n:'1',name:'Entwickelt',d:'Rechte teilweise definiert; Eskalationspfade existieren, werden umgangen'},
+    {n:'2',name:'Leistungsfähig',d:'Klares RASIC; «Powers reserved»; max. 10 Typen zentral; Rest delegiert &amp; dokumentiert'}
+   ],
+   muster:['#3 Entscheidungs-Matrix','#1 Strategisches Steuerungsforum']},
+  {id:'dt2',axis:'Informationsfluss',q:'Wie lange braucht Wahrheit, bis sie ankommt?',tag:'DT #2 — Informationsfluss-Latenz',
+   scores:[
+    {n:'0',name:'Dysfunktional',d:'Bad news gefiltert; Top-Mgmt erfährt Probleme Wochen nach dem Ereignis'},
+    {n:'1',name:'Entwickelt',d:'Eskalationskanäle existieren, werden nicht genutzt; psychologische Sicherheit fehlt'},
+    {n:'2',name:'Leistungsfähig',d:'Direkter Kanal; Kunden-Feedback Mo → Strategieanpassung Mi möglich'}
+   ],
+   muster:['#5 Algedonischer Signalkanal']},
+  {id:'dt3',axis:'Delegation',q:'Werden Entscheidungen dort getroffen, wo die Komplexität sitzt?',tag:'DT #3 — Delegation &amp; Empowerment',
+   scores:[
+    {n:'0',name:'Dysfunktional',d:'Höchste Ebene entscheidet ohne Kontextwissen; Teams warten auf Freigaben'},
+    {n:'1',name:'Entwickelt',d:'Operative Delegation vorhanden; Ressourcen- und Richtungsentscheide bleiben zentral'},
+    {n:'2',name:'Leistungsfähig',d:'Entscheidungen wandern zur Information; Guardrails statt Genehmigungen'}
+   ],
+   muster:['#2 Ressourcen-Orchestrierung','#3 Entscheidungs-Matrix']},
+  {id:'dt4',axis:'Steuerung',q:'Funktioniert Steuerung auf allen Ebenen?',tag:'DT #4 — Steuerung auf allen Ebenen',
+   scores:[
+    {n:'0',name:'Dysfunktional',d:'Nur FL1 oder FL3 — FL2 fehlt komplett; Koordination ad-hoc'},
+    {n:'1',name:'Entwickelt',d:'FL2 existiert als Gremium, aber ohne Steuerungsfunktion; kein Portfolio-WIP'},
+    {n:'2',name:'Leistungsfähig',d:'FL1/FL2/FL3 verbunden; Portfolio-WIP als Governance-Artefakt; Stop/Start sichtbar'}
+   ],
+   muster:['#1 Strategisches Steuerungsforum','#4 Operations-Rhythmus-Canvas','#6 Laterale Koordination']},
+  {id:'dt5',axis:'Kadenz',q:'Verbindet der Kalender Strategie mit Ausführung?',tag:'DT #5 — Kadenz &amp; Strategie-Ausführung',
+   scores:[
+    {n:'0',name:'Dysfunktional',d:'Kein gemeinsamer Kalender; Meetings ad-hoc; Strategie und Ausführung entkoppelt'},
+    {n:'1',name:'Entwickelt',d:'Einige Rhythmus-Elemente (Quartalsreview, Sprints) existieren, aber nicht verbunden'},
+    {n:'2',name:'Leistungsfähig',d:'Vollständiger Operations-Rhythmus: Quartals-Review → Strategie-Scan → Ressourcenverschiebung'}
+   ],
+   muster:['#4 Operations-Rhythmus-Canvas','#7 Metrisches Rückgrat (6-Pack)']}
+];
+
+const scores={dt1:null,dt2:null,dt3:null,dt4:null,dt5:null};
+const panel=document.getElementById('panel');
+
+DTS.forEach(dt=>{
+  const card=document.createElement('div');
+  card.className='dt-card';
+  card.innerHTML=`<div class="dt-label">${dt.tag}</div>
+    <div class="dt-question">${dt.q}</div>
+    <div class="score-row">${dt.scores.map((s,i)=>`
+      <button class="score-btn" data-s="${i}" data-dt="${dt.id}" onclick="pick('${dt.id}',${i},this)">
+        <span class="score-num">${s.n}</span>
+        <span class="score-name">${s.name}</span>
+        <span class="score-desc">${s.d}</span>
+      </button>`).join('')}
+    </div>`;
+  panel.appendChild(card);
+});
+
+function pick(dtId,s,btn){
+  scores[dtId]=s;
+  document.querySelectorAll(`[data-dt="${dtId}"]`).forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  draw(currentGroupAvg);update();
+  EMBE.set('diagnose',scores);
+  writeDiagnose(scores);
+  renderLiveBars(mergeLocalVote(latestDiagnose));
+}
+
+function resetDiagnose() {
+  if (!confirm('Alle Diagnose-Scores zur\u00fccksetzen?')) return;
+  Object.keys(scores).forEach(function(k) { scores[k] = null; });
+  document.querySelectorAll('.score-btn').forEach(function(b) { b.classList.remove('active'); });
+  draw(currentGroupAvg);
+  update();
+  localStorage.removeItem('embe_diagnose');
+  if (sb) {
+    var pid = EMBE.getParticipantId();
+    var sid = EMBE.getSessionId();
+    sb.from('diagnose').delete().eq('session_id', sid).eq('participant_id', pid);
+  }
+  renderLiveBars(mergeLocalVote(latestDiagnose));
+}
+
+const CX=210,CY=160,R=120,R_MIN=20,N=5;
+function pt(i,s){
+  const a=(i*2*Math.PI/N)-Math.PI/2;
+  const r=R_MIN+(s/2)*(R-R_MIN);
+  return{x:CX+r*Math.cos(a),y:CY+r*Math.sin(a)};
+}
+function lp(i){
+  const a=(i*2*Math.PI/N)-Math.PI/2;
+  return{x:CX+(R+26)*Math.cos(a),y:CY+(R+26)*Math.sin(a)};
+}
+
+function mkEl(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  return el;
+}
+
+function draw(groupAvg){
+  const svg=document.getElementById('svg');
+  svg.innerHTML='';
+  // Grid rings
+  [2,1].forEach(ring=>{
+    const pts=DTS.map((_,i)=>pt(i,ring)).map(p=>`${p.x},${p.y}`).join(' ');
+    svg.appendChild(mkEl('polygon',{points:pts,fill:ring===2?'#eef4fa':'#ddeaf4',stroke:'#b8cfdf','stroke-width':'1'}));
+  });
+  // Inner ring at R_MIN (score-0 boundary)
+  const r0pts=DTS.map((_,i)=>pt(i,0)).map(p=>`${p.x},${p.y}`).join(' ');
+  svg.appendChild(mkEl('polygon',{points:r0pts,fill:'#fff',stroke:'#b8cfdf','stroke-width':'1','stroke-dasharray':'4,3'}));
+  // Axis lines
+  DTS.forEach((_,i)=>{
+    const p=pt(i,2);
+    const p0=pt(i,0);
+    svg.appendChild(mkEl('line',{x1:p0.x,y1:p0.y,x2:p.x,y2:p.y,stroke:'#b8cfdf','stroke-width':'1'}));
+  });
+  // Ring score labels
+  [1,2].forEach(s=>{
+    const p=pt(0,s);
+    const t=mkEl('text',{x:p.x+4,y:p.y-3,'font-size':'9',fill:'#aaa'});
+    t.textContent=s; svg.appendChild(t);
+  });
+  // Axis labels
+  DTS.forEach((dt,i)=>{
+    const p=lp(i);
+    const t=mkEl('text',{x:p.x,y:p.y,'font-size':'10.5','font-weight':'700',fill:'#335C7C','text-anchor':'middle','dominant-baseline':'middle'});
+    t.textContent='#'+(i+1)+' '+dt.axis; svg.appendChild(t);
+  });
+  // Group average polygon (behind individual)
+  if(groupAvg && groupAvg.length===5){
+    const gpts=groupAvg.map((v,i)=>pt(i,v)).map(p=>p.x+','+p.y).join(' ');
+    svg.appendChild(mkEl('polygon',{points:gpts,fill:'rgba(100,100,120,0.12)',stroke:'#999','stroke-width':'1.5','stroke-dasharray':'6,3'}));
+  }
+  // Individual score polygon
+  const keys=['dt1','dt2','dt3','dt4','dt5'];
+  if(keys.every(k=>scores[k]!==null)){
+    const pts=keys.map((k,i)=>pt(i,scores[k])).map(p=>`${p.x},${p.y}`).join(' ');
+    svg.appendChild(mkEl('polygon',{points:pts,fill:'rgba(51,92,124,0.22)',stroke:'#335C7C','stroke-width':'2.5'}));
+    keys.forEach((k,i)=>{
+      const s=scores[k];
+      const p=pt(i,s);
+      const colors=['#C94040','#CEB200','#399477'];
+      svg.appendChild(mkEl('circle',{cx:p.x,cy:p.y,r:'7',fill:colors[s],stroke:'#fff','stroke-width':'2'}));
+    });
+  }
+}
+
+function update(){
+  const keys=['dt1','dt2','dt3','dt4','dt5'];
+  const box=document.getElementById('result');
+  if(!keys.every(k=>scores[k]!==null)){
+    box.innerHTML='<h4>Priorität &amp; Muster-Empfehlung</h4><p class="placeholder">Markieren Sie alle 5 Scores für Empfehlungen.</p>';
+    return;
+  }
+  const sorted=keys.map((k,i)=>({key:k,s:scores[k],dt:DTS[i]})).sort((a,b)=>a.s-b.s);
+  const prios=sorted.filter(d=>d.s<2);
+  const icons=['🔴','🟡','🟢'];
+  let html='<h4>Priorität &amp; Muster-Empfehlung</h4>';
+  if(!prios.length){
+    html+='<p style="color:#399477;font-weight:700;font-size:.85rem">Starkes Profil — verfeinern &amp; skalieren</p>';
+  } else {
+    prios.slice(0,3).forEach(d=>{
+      html+=`<div class="prio-item">${icons[d.s]} ${d.dt.axis} (Score ${d.s})</div>`;
+      d.dt.muster.forEach(m=>{
+        html+=`<div><span class="muster-tag">${m}</span></div>`;
+      });
+    });
+  }
+  box.innerHTML=html;
+}
+
+// Supabase
+var sb = null;
+var latestDiagnose = {};
+var currentGroupAvg = null;
+
+function mergeLocalVote(allDiagnose) {
+  var merged = Object.assign({}, allDiagnose);
+  var hasAny = Object.keys(scores).some(function(k) { return scores[k] !== null; });
+  if (hasAny) {
+    var pid = EMBE.getParticipantId();
+    merged[pid] = scores;
+  }
+  return merged;
+}
+
+function rowsToDiagnose(rows) {
+  var data = {};
+  rows.forEach(function(r) { data[r.participant_id] = r.scores; });
+  return data;
+}
+
+function writeDiagnose(scoresObj) {
+  if (!sb) return;
+  var pid = EMBE.getParticipantId();
+  var sid = EMBE.getSessionId();
+  sb.from('diagnose').upsert({
+    session_id: sid, participant_id: pid,
+    scores: scoresObj, updated_at: new Date().toISOString()
+  }).then(function(res) {
+    if (res.error) {
+      console.error('Supabase write failed:', res.error);
+      document.getElementById('offline-note').style.display = 'block';
+      document.getElementById('offline-note').textContent =
+        'Speichern fehlgeschlagen \u2014 Daten nur lokal gesichert.';
+    }
+  });
+}
+
+function fetchAndRenderDiagnose() {
+  if (!sb) return;
+  var sid = EMBE.getSessionId();
+  sb.from('diagnose').select('*').eq('session_id', sid).then(function(res) {
+    if (res.data) {
+      latestDiagnose = rowsToDiagnose(res.data);
+      var merged = mergeLocalVote(latestDiagnose);
+      var stats = computeGroupStats(merged);
+      currentGroupAvg = stats.participants > 0 ? stats.avgs : null;
+      draw(currentGroupAvg);
+      update();
+      renderLiveBars(merged);
+      var legendEl = document.getElementById('legend-group');
+      if (stats.participants > 0) {
+        legendEl.style.display = '';
+        document.getElementById('legend-group-label').textContent =
+          'Gruppe \u00d8 (' + stats.participants + ')';
+      } else {
+        legendEl.style.display = 'none';
+      }
+    }
+  });
+}
+
+function listenDiagnose() {
+  if (!sb) return;
+  var sid = EMBE.getSessionId();
+  fetchAndRenderDiagnose();
+  sb.channel('diagnose:' + sid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'diagnose', filter: 'session_id=eq.' + sid }, function() {
+      fetchAndRenderDiagnose();
+    })
+    .subscribe();
+}
+
+function initSupabase() {
+  sb = EMBE.initSupabase();
+  if (!sb) {
+    document.getElementById('offline-note').style.display = 'block';
+    return false;
+  }
+  listenDiagnose();
+  return true;
+}
+
+function computeGroupStats(allVotes) {
+  var keys = ['dt1','dt2','dt3','dt4','dt5'];
+  var sums = [0,0,0,0,0];
+  var counts = [0,0,0,0,0];
+  var dist = [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  var participants = 0;
+  Object.keys(allVotes).forEach(function(pid) {
+    var v = allVotes[pid];
+    if (!v || typeof v !== 'object') return;
+    var hasAny = false;
+    keys.forEach(function(k, i) {
+      var s = v[k];
+      if (s !== undefined && s !== null) {
+        sums[i] += s;
+        counts[i]++;
+        dist[i][s]++;
+        hasAny = true;
+      }
+    });
+    if (hasAny) participants++;
+  });
+  var avgs = sums.map(function(s, i) { return counts[i] > 0 ? s / counts[i] : 0; });
+  return { avgs: avgs, counts: counts, dist: dist, participants: participants };
+}
+
+function renderLiveBars(allVotes) {
+  var COLORS = ['#C94040', '#CEB200', '#399477'];
+  var keys = ['dt1','dt2','dt3','dt4','dt5'];
+  var stats = computeGroupStats(allVotes);
+  var myPid = EMBE.getParticipantId();
+  var myScores = scores;
+
+  var barsEl = document.getElementById('live-bars');
+  barsEl.innerHTML = DTS.map(function(dt, i) {
+    var n = stats.counts[i];
+    var avg = n > 0 ? stats.avgs[i] : 0;
+    var statsLabel = n > 0 ? '\u00d8 ' + avg.toFixed(1) + ' (' + n + ')' : 'Keine Bewertungen';
+    var maxCount = Math.max(stats.dist[i][0], stats.dist[i][1], stats.dist[i][2], 1);
+    var rows = '';
+    [0, 1, 2].forEach(function(s) {
+      var widthPct = (stats.dist[i][s] / maxCount) * 100;
+      var label = stats.dist[i][s] > 0 ? stats.dist[i][s] : '';
+      var youMarker = (myScores[keys[i]] === s) ? '<span class="live-bar-you">\u2190 Sie</span>' : '';
+      rows += '<div class="live-bar-row">' +
+        '<div class="live-bar-score">' + s + '</div>' +
+        '<div class="live-bar-track"><div class="live-bar-fill" style="width:' + widthPct + '%;background:' + COLORS[s] + '">' + label + '</div></div>' +
+        youMarker +
+        '</div>';
+    });
+    return '<div class="live-bar-group">' +
+      '<div class="live-bar-header">' + dt.axis + '</div>' +
+      '<div class="live-bar-content">' +
+      '<div class="live-bar-rows">' + rows + '</div>' +
+      '<div class="live-bar-stats">' + statsLabel + '</div>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('live-total').textContent = stats.participants + ' Teilnehmende';
+}
+
+draw();
+
+// Init: nav bar, restore from localStorage, entry point hint
+(function(){
+  renderNavBar('diagnose');
+  var saved = EMBE.get('diagnose');
+  if (saved) {
+    Object.keys(saved).forEach(function(k) {
+      if (saved[k] !== null) {
+        scores[k] = saved[k];
+        var btn = document.querySelector('[data-dt="'+k+'"][data-s="'+saved[k]+'"]');
+        if (btn) btn.classList.add('active');
+      }
+    });
+    draw(); update();
+  }
+  var ep = EMBE.get('entry_point');
+  if (ep) {
+    var hint = document.createElement('div');
+    hint.style.cssText = 'background:#f4f4ff;border-left:3px solid #525399;border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:16px;font-size:.85rem;color:#525399';
+    if (typeof ep === 'object' && !ep.label && !ep.choice) {
+      hint.innerHTML = '\u2713 <strong>Einstiegspunkte bewertet</strong>';
+    } else if (ep.label) {
+      hint.innerHTML = '<strong>Ihr Fokus-Einstiegspunkt:</strong> ' + ep.label;
+    }
+    document.querySelector('.container').insertBefore(hint, document.querySelector('.grid'));
+  }
+
+  // Render bars with local-only data, then init Firebase
+  renderLiveBars(mergeLocalVote({}));
+  initSupabase();
+
+  // Re-sync saved scores to Supabase (covers votes lost to prior write failures)
+  var hasScores = Object.keys(scores).some(function(k) { return scores[k] !== null; });
+  if (sb && hasScores) {
+    writeDiagnose(scores);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facilitator View | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;transition:all .3s}
+body.dark{background:#1a1a2e;color:#e0e0e0}
+body.light{background:#f5f6f7;color:#434342}
+.controls{display:flex;align-items:center;gap:10px;padding:12px 24px;flex-wrap:wrap}
+body.dark .controls{background:#16213e}
+body.light .controls{background:#fff;border-bottom:1px solid #e2e6ea}
+.controls input{padding:8px 12px;border-radius:6px;border:1px solid #555;font-size:.85rem;font-family:inherit;width:200px}
+body.dark .controls input{background:#1a1a2e;color:#e0e0e0;border-color:#444}
+body.light .controls input{background:#fff;color:#434342;border-color:#dde}
+.controls button{padding:8px 16px;border-radius:6px;border:none;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-connect{background:#525399;color:#fff}
+.btn-connect:hover{background:#434385}
+.btn-theme{background:#555;color:#fff}
+body.light .btn-theme{background:#ddd;color:#434342}
+.btn-reset{background:#C94040;color:#fff}
+.btn-reset:hover{background:#b33}
+.btn-fullscreen{background:#399477;color:#fff}
+.btn-fullscreen:hover{background:#2e8062}
+.status{font-size:.78rem;margin-left:auto}
+body.dark .status{color:#888}
+body.light .status{color:#aaa}
+.chart-area{max-width:900px;margin:0 auto;padding:40px 24px}
+.chart-area h2{text-align:center;font-size:1.4rem;font-weight:800;margin-bottom:8px}
+body.dark .chart-area h2{color:#e0e0e0}
+.chart-area .sub{text-align:center;font-size:.85rem;margin-bottom:40px}
+body.dark .chart-area .sub{color:#888}
+body.light .chart-area .sub{color:#999}
+.bar-group{margin-bottom:28px}
+.bar-header{margin-bottom:8px}
+.bar-name{font-size:1rem;font-weight:700}
+.bar-content{display:flex;align-items:center;gap:16px}
+.bar-rows{flex:1;display:flex;flex-direction:column;gap:3px}
+.bar-row{display:flex;align-items:center;gap:6px}
+.bar-score{font-size:.75rem;font-weight:700;width:14px;text-align:center}
+body.dark .bar-score{color:#888}
+body.light .bar-score{color:#999}
+.bar-track{height:28px;border-radius:6px;overflow:hidden;flex:1}
+body.dark .bar-track{background:rgba(255,255,255,.08)}
+body.light .bar-track{background:#e8e8ee}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:.85rem;font-weight:700;color:rgba(255,255,255,.9);transition:width .6s ease}
+.bar-stats{font-size:1.1rem;font-weight:800;white-space:nowrap}
+.total{text-align:center;font-size:1.1rem;font-weight:700;margin-top:32px;padding:16px;border-radius:8px}
+body.dark .total{background:rgba(255,255,255,.05);color:#888}
+body.light .total{background:#fff;border:1px solid #e2e6ea;color:#999}
+.error{text-align:center;padding:40px;font-size:.95rem}
+body.dark .error{color:#C94040}
+body.light .error{color:#C94040}
+.tab-bar{display:flex;gap:6px;margin-right:auto}
+.btn-tab{background:transparent;color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.15);padding:7px 14px;border-radius:6px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-tab.active{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+body.light .btn-tab{color:#999;border-color:#dde}
+body.light .btn-tab.active{background:#fff;color:#434342;border-color:#bbc}
+.fac-radar{width:100%;max-width:500px;height:auto;display:block;margin:0 auto 24px}
+.fac-legend{display:flex;justify-content:center;gap:18px;margin-bottom:24px;font-size:.8rem}
+.fac-leg{display:flex;align-items:center;gap:5px}
+.fac-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body class="dark">
+<div class="controls">
+  <input type="text" id="session-id" placeholder="Session-ID (z.B. hsg-2026-03-19)" value="">
+  <button class="btn-connect" onclick="connect()">Verbinden</button>
+  <div class="tab-bar">
+    <button class="btn-tab active" data-tab="einstieg" onclick="switchTab('einstieg')">Einstiegspunkte</button>
+    <button class="btn-tab" data-tab="diagnose" onclick="switchTab('diagnose')">Diagnose Map</button>
+  </div>
+  <button class="btn-theme" onclick="toggleTheme()">Hell/Dunkel</button>
+  <button class="btn-fullscreen" onclick="goFullscreen()">Vollbild</button>
+  <button class="btn-reset" onclick="resetVotes()">Reset</button>
+  <span class="status" id="status">Nicht verbunden</span>
+</div>
+<div class="chart-area">
+  <div class="sub" id="session-label">Session: &mdash;</div>
+  <div id="tab-einstieg">
+    <h2>Einstiegspunkte &mdash; Live</h2>
+    <div id="chart"></div>
+    <div class="total" id="total">0 Teilnehmende</div>
+  </div>
+  <div id="tab-diagnose" style="display:none">
+    <h2>Diagnose Map &mdash; Live</h2>
+    <svg class="fac-radar" id="fac-radar" viewBox="0 0 600 480" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="fac-legend">
+      <div class="fac-leg"><span class="fac-dot" style="background:#C94040"></span>Score 0</div>
+      <div class="fac-leg"><span class="fac-dot" style="background:#CEB200"></span>Score 1</div>
+      <div class="fac-leg"><span class="fac-dot" style="background:#399477"></span>Score 2</div>
+      <div class="fac-leg" id="fac-legend-group" style="display:none"><span class="fac-dot" style="background:#335C7C"></span><span id="fac-legend-group-label">Gruppe &Oslash;</span></div>
+    </div>
+    <div id="fac-diag-bars"></div>
+    <div class="total" id="fac-diag-total">0 Teilnehmende</div>
+  </div>
+</div>
+<div class="error" id="error" style="display:none"></div>
+<script src="shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js" onerror="window.__SB_OFFLINE=true"></script>
+<script>
+var LABELS = ['Entscheidungsgeschwindigkeit','Informationsfluss','Ressourcenfluss','Strategieentwicklung'];
+var DIAG_AXES = ['Entscheidungsrechte','Informationsfluss','Delegation','Steuerung','Kadenz'];
+var DIAG_KEYS = ['dt1','dt2','dt3','dt4','dt5'];
+
+var sb = null;
+var votesChannel = null;
+var diagnoseChannel = null;
+var sessionId = null;
+var activeTab = 'einstieg';
+
+// Read session ID from URL params
+var params = new URLSearchParams(window.location.search);
+var urlSession = params.get('session');
+if (urlSession) {
+  document.getElementById('session-id').value = urlSession;
+}
+
+function connect() {
+  var sid = document.getElementById('session-id').value.trim();
+  if (!sid) { alert('Bitte Session-ID eingeben.'); return; }
+
+  sb = EMBE.initSupabase();
+  if (!sb) {
+    document.getElementById('error').style.display = 'block';
+    document.getElementById('error').textContent = 'Supabase nicht konfiguriert. supabase-config.js konnte nicht geladen werden.';
+    return;
+  }
+
+  if (votesChannel) sb.removeChannel(votesChannel);
+  if (diagnoseChannel) sb.removeChannel(diagnoseChannel);
+  sessionId = sid;
+  document.getElementById('session-label').textContent = 'Session: ' + sid;
+  document.getElementById('status').textContent = 'Verbunden';
+  document.getElementById('error').style.display = 'none';
+
+  // Votes
+  function fetchVotes() {
+    sb.from('votes').select('*').eq('session_id', sid).then(function(res) {
+      if (res.data) {
+        var votes = {};
+        res.data.forEach(function(r) { votes[r.participant_id] = r.scores; });
+        renderChart(votes);
+      }
+    });
+  }
+  fetchVotes();
+  votesChannel = sb.channel('fac-votes:' + sid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'votes', filter: 'session_id=eq.' + sid }, function() {
+      fetchVotes();
+    })
+    .subscribe();
+
+  // Diagnose
+  function fetchDiagnose() {
+    sb.from('diagnose').select('*').eq('session_id', sid).then(function(res) {
+      if (res.data) {
+        var data = {};
+        res.data.forEach(function(r) { data[r.participant_id] = r.scores; });
+        renderDiagnose(data);
+      }
+    });
+  }
+  fetchDiagnose();
+  diagnoseChannel = sb.channel('fac-diagnose:' + sid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'diagnose', filter: 'session_id=eq.' + sid }, function() {
+      fetchDiagnose();
+    })
+    .subscribe();
+}
+
+function renderChart(votes) {
+  var COLORS = ['#C94040', '#CEB200', '#399477'];
+  var sums = [0, 0, 0, 0];
+  var counts = [0, 0, 0, 0];
+  var dist = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  var participants = 0;
+  Object.keys(votes).forEach(function(k) {
+    var v = votes[k];
+    if (!v || typeof v !== 'object') return;
+    if (v.choice !== undefined) return;
+    var hasAny = false;
+    [1, 2, 3, 4].forEach(function(eid, i) {
+      var s = v[eid];
+      if (s !== undefined && s !== null) {
+        sums[i] += s;
+        counts[i]++;
+        dist[i][s]++;
+        hasAny = true;
+      }
+    });
+    if (hasAny) participants++;
+  });
+
+  var chartEl = document.getElementById('chart');
+  chartEl.innerHTML = LABELS.map(function(label, i) {
+    var n = counts[i];
+    var avg = n > 0 ? (sums[i] / n) : 0;
+    var statsLabel = n > 0 ? '\u00d8 ' + avg.toFixed(1) + ' (' + n + ')' : '\u2014';
+    var maxCount = Math.max(dist[i][0], dist[i][1], dist[i][2], 1);
+    var rows = '';
+    [0, 1, 2].forEach(function(s) {
+      var widthPct = (dist[i][s] / maxCount) * 100;
+      var lbl = dist[i][s] > 0 ? dist[i][s] : '';
+      rows += '<div class="bar-row">' +
+        '<div class="bar-score">' + s + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + widthPct + '%;background:' + COLORS[s] + '">' + lbl + '</div></div>' +
+        '</div>';
+    });
+    return '<div class="bar-group">' +
+      '<div class="bar-header"><span class="bar-name">' + label + '</span></div>' +
+      '<div class="bar-content">' +
+      '<div class="bar-rows">' + rows + '</div>' +
+      '<div class="bar-stats">' + statsLabel + '</div>' +
+      '</div></div>';
+  }).join('');
+
+  document.getElementById('total').textContent = participants + ' Teilnehmende';
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  document.body.classList.toggle('light');
+}
+
+function goFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.documentElement.requestFullscreen().catch(function() {});
+  }
+}
+
+function resetVotes() {
+  if (!sb || !sessionId) return;
+  var label = activeTab === 'diagnose' ? 'Diagnose' : 'Votes';
+  if (!confirm('Alle ' + label + ' f\u00fcr Session "' + sessionId + '" l\u00f6schen?')) return;
+  var table = activeTab === 'diagnose' ? 'diagnose' : 'votes';
+  sb.from(table).delete().eq('session_id', sessionId);
+}
+
+// Tab switching
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.btn-tab').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.getElementById('tab-einstieg').style.display = tab === 'einstieg' ? '' : 'none';
+  document.getElementById('tab-diagnose').style.display = tab === 'diagnose' ? '' : 'none';
+}
+
+// Diagnose rendering
+var FAC_CX = 300, FAC_CY = 230, FAC_R = 170, FAC_R_MIN = 28, FAC_N = 5;
+
+function facPt(i, s) {
+  var a = (i * 2 * Math.PI / FAC_N) - Math.PI / 2;
+  var r = FAC_R_MIN + (s / 2) * (FAC_R - FAC_R_MIN);
+  return { x: FAC_CX + r * Math.cos(a), y: FAC_CY + r * Math.sin(a) };
+}
+function facLp(i) {
+  var a = (i * 2 * Math.PI / FAC_N) - Math.PI / 2;
+  return { x: FAC_CX + (FAC_R + 36) * Math.cos(a), y: FAC_CY + (FAC_R + 36) * Math.sin(a) };
+}
+function facMkEl(tag, attrs) {
+  var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+  return el;
+}
+
+function renderDiagnose(allVotes) {
+  var COLORS = ['#C94040', '#CEB200', '#399477'];
+  var sums = [0,0,0,0,0];
+  var counts = [0,0,0,0,0];
+  var dist = [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  var participants = 0;
+  Object.keys(allVotes).forEach(function(pid) {
+    var v = allVotes[pid];
+    if (!v || typeof v !== 'object') return;
+    var hasAny = false;
+    DIAG_KEYS.forEach(function(k, i) {
+      var s = v[k];
+      if (s !== undefined && s !== null) {
+        sums[i] += s;
+        counts[i]++;
+        dist[i][s]++;
+        hasAny = true;
+      }
+    });
+    if (hasAny) participants++;
+  });
+  var avgs = sums.map(function(s, i) { return counts[i] > 0 ? s / counts[i] : 0; });
+
+  // Draw radar
+  var svg = document.getElementById('fac-radar');
+  svg.innerHTML = '';
+  [2, 1].forEach(function(ring) {
+    var pts = DIAG_AXES.map(function(_, i) { return facPt(i, ring); }).map(function(p) { return p.x + ',' + p.y; }).join(' ');
+    svg.appendChild(facMkEl('polygon', { points: pts, fill: ring === 2 ? '#eef4fa' : '#ddeaf4', stroke: '#b8cfdf', 'stroke-width': '1' }));
+  });
+  // Inner ring at FAC_R_MIN (score-0 boundary)
+  var r0pts = DIAG_AXES.map(function(_, i) { return facPt(i, 0); }).map(function(p) { return p.x + ',' + p.y; }).join(' ');
+  svg.appendChild(facMkEl('polygon', { points: r0pts, fill: '#fff', stroke: '#b8cfdf', 'stroke-width': '1', 'stroke-dasharray': '4,3' }));
+  DIAG_AXES.forEach(function(_, i) {
+    var p = facPt(i, 2);
+    var p0 = facPt(i, 0);
+    svg.appendChild(facMkEl('line', { x1: p0.x, y1: p0.y, x2: p.x, y2: p.y, stroke: '#b8cfdf', 'stroke-width': '1' }));
+  });
+  [1, 2].forEach(function(s) {
+    var p = facPt(0, s);
+    var t = facMkEl('text', { x: p.x + 5, y: p.y - 4, 'font-size': '11', fill: '#aaa' });
+    t.textContent = s; svg.appendChild(t);
+  });
+  DIAG_AXES.forEach(function(label, i) {
+    var p = facLp(i);
+    var t = facMkEl('text', { x: p.x, y: p.y, 'font-size': '13', 'font-weight': '700', fill: '#335C7C', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+    t.textContent = '#' + (i+1) + ' ' + label; svg.appendChild(t);
+  });
+  // Group average polygon
+  if (participants > 0) {
+    var gpts = avgs.map(function(v, i) { return facPt(i, v); }).map(function(p) { return p.x + ',' + p.y; }).join(' ');
+    svg.appendChild(facMkEl('polygon', { points: gpts, fill: 'rgba(51,92,124,0.22)', stroke: '#335C7C', 'stroke-width': '2.5' }));
+    avgs.forEach(function(v, i) {
+      var p = facPt(i, v);
+      svg.appendChild(facMkEl('circle', { cx: p.x, cy: p.y, r: '5', fill: '#335C7C', stroke: '#fff', 'stroke-width': '2' }));
+    });
+    document.getElementById('fac-legend-group').style.display = '';
+    document.getElementById('fac-legend-group-label').textContent = 'Gruppe \u00d8 (' + participants + ')';
+  } else {
+    document.getElementById('fac-legend-group').style.display = 'none';
+  }
+
+  // Distribution bars
+  var barsEl = document.getElementById('fac-diag-bars');
+  barsEl.innerHTML = DIAG_AXES.map(function(label, i) {
+    var n = counts[i];
+    var avg = n > 0 ? avgs[i] : 0;
+    var statsLabel = n > 0 ? '\u00d8 ' + avg.toFixed(1) + ' (' + n + ')' : '\u2014';
+    var maxCount = Math.max(dist[i][0], dist[i][1], dist[i][2], 1);
+    var rows = '';
+    [0, 1, 2].forEach(function(s) {
+      var widthPct = (dist[i][s] / maxCount) * 100;
+      var lbl = dist[i][s] > 0 ? dist[i][s] : '';
+      rows += '<div class="bar-row">' +
+        '<div class="bar-score">' + s + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + widthPct + '%;background:' + COLORS[s] + '">' + lbl + '</div></div>' +
+        '</div>';
+    });
+    return '<div class="bar-group">' +
+      '<div class="bar-header"><span class="bar-name">' + label + '</span></div>' +
+      '<div class="bar-content">' +
+      '<div class="bar-rows">' + rows + '</div>' +
+      '<div class="bar-stats">' + statsLabel + '</div>' +
+      '</div></div>';
+  }).join('');
+  document.getElementById('fac-diag-total').textContent = participants + ' Teilnehmende';
+}
+
+// Render empty charts initially
+renderChart({});
+renderDiagnose({});
+
+// Auto-connect if session ID from URL
+if (urlSession) {
+  connect();
+}
+</script>
+</body>
+</html>

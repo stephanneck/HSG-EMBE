@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Hub | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;color:#434342;min-height:100vh}
+.hero{background:linear-gradient(135deg,#335C7C 0%,#2c4d68 100%);color:#fff;padding:40px 32px 36px;text-align:center}
+.hero h1{font-size:1.5rem;font-weight:800;margin-bottom:6px;letter-spacing:.3px}
+.hero p{font-size:.92rem;opacity:.8}
+.hero .date{font-size:.82rem;opacity:.55;margin-top:8px}
+.container{max-width:780px;margin:0 auto;padding:28px 16px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:580px){.steps{grid-template-columns:1fr}}
+.step{background:#fff;border-radius:10px;border:2px solid #e2e6ea;padding:20px;position:relative;transition:all .15s;text-decoration:none;color:inherit;display:block}
+.step:hover{border-color:#335C7C;box-shadow:0 4px 16px rgba(51,92,124,.12);transform:translateY(-1px)}
+.step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#fff;margin-bottom:12px}
+.step h3{font-size:1rem;font-weight:700;margin-bottom:6px}
+.step p{font-size:.82rem;color:#666;line-height:1.45}
+.step .status{position:absolute;top:16px;right:16px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:10px}
+.status.done{background:#f0faf6;color:#399477}
+.status.pending{background:#f5f5f5;color:#aaa}
+.s0{background:#525399}.s1{background:#335C7C}.s2{background:#399477}.s3{background:#434342}
+.footer{text-align:center;margin-top:32px;font-size:.78rem;color:#aaa}
+.warning{background:#fffbee;border:1px solid #CEB200;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:.82rem;color:#8a7400;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Design &amp; Management der Changeorganisation</h1>
+  <p>HSG EMBE 2026 — Breakout Session Tools</p>
+  <div class="date">19. M&auml;rz 2026</div>
+</div>
+<div class="container">
+  <div id="warning"></div>
+  <div class="steps" id="steps"></div>
+  <p class="footer">HSG EMBE 2026 &middot; Flow Sphere</p>
+</div>
+<script src="shared.js"></script>
+<script>
+renderNavBar('hub');
+
+var q = EMBE._sessionQuery();
+var STEPS = [
+  {id:'einstieg',num:1,title:'Einstiegspunkte',desc:'Wo trifft das Thema Ihre Organisation am st\u00e4rksten? W\u00e4hlen Sie Ihren prim\u00e4ren Einstiegspunkt.',href:'00_einstiegspunkte.html'+q,cls:'s0'},
+  {id:'diagnose',num:2,title:'Diagnose Map',desc:'Bewerten Sie 5 Diagnosetools auf einer Skala von 0\u20132. Ihr Organisations-Fingerabdruck entsteht.',href:'01_diagnose_map.html'+q,cls:'s1'},
+  {id:'muster',num:3,title:'Muster-Check',desc:'8 Designmuster pr\u00fcfen: Welche haben Sie, welche fehlen? Ihre Diagnose-Scores fliessen ein.',href:'02_muster_check.html'+q,cls:'s2'},
+  {id:'montag',num:4,title:'Montag-Plan',desc:'Vier Themenbereiche, Ihre Priorit\u00e4ten, Ihr konkretes Commitment f\u00fcr n\u00e4chste Woche.',href:'03_montag_plan.html'+q,cls:'s3'}
+];
+
+var progress = EMBE.getProgress();
+var container = document.getElementById('steps');
+
+STEPS.forEach(function(s) {
+  var done = progress[s.id];
+  var a = document.createElement('a');
+  a.className = 'step';
+  a.href = s.href;
+  a.innerHTML =
+    '<div class="step-num ' + s.cls + '">' + s.num + '</div>' +
+    '<span class="status ' + (done ? 'done' : 'pending') + '">' + (done ? 'Erledigt' : 'Offen') + '</span>' +
+    '<h3>' + s.title + '</h3>' +
+    '<p>' + s.desc + '</p>';
+  container.appendChild(a);
+});
+
+if (!window.localStorage) {
+  document.getElementById('warning').innerHTML =
+    '<div class="warning"><strong>Hinweis:</strong> Ihr Browser unterst\u00fctzt kein localStorage. Daten k\u00f6nnen nicht zwischen den Tools \u00fcbertragen werden.</div>';
+}
+</script>
+</body>
+</html>

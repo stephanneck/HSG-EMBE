@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Montag-Plan | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;color:#434342}
+header{background:#434342;color:#fff;padding:20px 32px}
+header h1{font-size:1.3rem;font-weight:700}
+header p{font-size:.85rem;opacity:.82;margin-top:5px}
+.container{max-width:820px;margin:0 auto;padding:24px 16px}
+.intro{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:16px 20px;margin-bottom:24px;font-size:.88rem;line-height:1.6;color:#555}
+.intro strong{color:#434342}
+.section{background:#fff;border-radius:8px;border:2px solid #e2e6ea;margin-bottom:16px;overflow:hidden;transition:border-color .15s}
+.section.prio-1{border-color:#335C7C;box-shadow:0 2px 10px rgba(51,92,124,.15)}
+.section.prio-2{border-color:#399477}
+.section.prio-3{border-color:#CEB200}
+.section-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.section-header:hover{background:#fafafa}
+.theme-id{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;border-radius:4px;padding:3px 9px;margin-right:10px}
+.th-a{background:#335C7C}
+.th-b{background:#399477}
+.th-c{background:#525399}
+.th-d{background:#B8947E}
+.section-title{font-size:1rem;font-weight:700;color:#434342;flex:1}
+.prio-badge{font-size:.72rem;font-weight:700;border-radius:12px;padding:3px 10px;white-space:nowrap;margin-left:10px}
+.prio-badge.p1{background:#335C7C;color:#fff}
+.prio-badge.p2{background:#399477;color:#fff}
+.prio-badge.p3{background:#CEB200;color:#434342}
+.prio-badge.p0{background:#f0f0f0;color:#999}
+.section-body{padding:0 20px 18px;border-top:1px solid #f0f0f0}
+.slide-ref{font-size:.75rem;color:#999;margin:12px 0 6px}
+.montag-frage{background:#f0f7ff;border-left:3px solid #335C7C;border-radius:0 6px 6px 0;padding:12px 14px;font-size:.88rem;font-weight:600;color:#335C7C;margin-bottom:14px;line-height:1.45}
+.field-label{font-size:.78rem;font-weight:700;color:#666;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+textarea,input[type=text]{width:100%;border:1px solid #dde0e4;border-radius:5px;padding:9px 11px;font-size:.85rem;font-family:inherit;color:#434342;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:#335C7C}
+.prio-row{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.prio-btn{border:2px solid #e0e4e8;border-radius:6px;background:#fff;cursor:pointer;padding:7px 14px;font-size:.8rem;font-weight:700;transition:all .15s}
+.prio-btn:hover{opacity:.8}
+.prio-btn.p1.active{border-color:#335C7C;background:#335C7C;color:#fff}
+.prio-btn.p2.active{border-color:#399477;background:#399477;color:#fff}
+.prio-btn.p3.active{border-color:#CEB200;background:#CEB200;color:#434342}
+.prio-btn.p0.active{border-color:#999;background:#f0f0f0;color:#666}
+.summary{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:20px;margin-top:8px}
+.summary h2{font-size:1rem;font-weight:700;color:#434342;margin-bottom:14px}
+.sum-list{list-style:none}
+.sum-list li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:.85rem}
+.sum-list li:last-child{border-bottom:none}
+.sum-badge{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;flex-shrink:0}
+.sb1{background:#335C7C}
+.sb2{background:#399477}
+.sb3{background:#CEB200;color:#434342}
+.sum-text{flex:1;color:#555}
+.sum-empty{color:#aaa;font-style:italic;font-size:.82rem}
+.commit-box{margin-top:16px;background:#f0faf6;border:1px solid #399477;border-radius:7px;padding:14px 16px}
+.commit-box h4{font-size:.85rem;font-weight:700;color:#399477;margin-bottom:8px}
+input.commit-inp{border:1px solid #b8dfce;background:#fff}
+input.commit-inp:focus{border-color:#399477}
+.note{font-size:.75rem;color:#999;margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Montag-Plan</h1>
+  <p>HSG EMBE 2026 · Was ändert sich konkret — und was ist Ihr erster Schritt?</p>
+</header>
+<div class="container">
+
+<div class="intro">
+  Vier Themenbereiche, vier Fragen. <strong>Füllen Sie dieses Tool bis Freitagabend aus</strong> und zeigen Sie Ihre Priorität #1 Ihrem direkten Vorgesetzten.
+</div>
+
+<div id="sections"></div>
+
+<div class="summary">
+  <h2>Ihre Top-Prioritäten</h2>
+  <ul class="sum-list" id="sum-list">
+    <li><span class="sum-empty">Setzen Sie Prioritäten in den Themenbereichen oben.</span></li>
+  </ul>
+  <div class="commit-box">
+    <h4>Meine Priorität #1 — konkrete Commitment</h4>
+    <input type="text" class="commit-inp" id="commit" placeholder="Bis [Datum] werde ich [spezifische Aktion] in [Kontext] tun...">
+  </div>
+</div>
+<p class="note">HSG EMBE 2026 · Design &amp; Management der Changeorganisation · Flow Sphere</p>
+
+</div>
+<script src="shared.js"></script>
+<script>
+const SECTIONS=[
+  {id:'a',label:'Themenbereich A',title:'Run/Change Integration',color:'th-a',
+   ref:'Folien 30–31',
+   frage:'Wie viel % Ihrer Teamkapazität ist heute explizit für Change-Arbeit reserviert — und ist das für alle sichtbar?',
+   context:'BYD trennt Run und Change nicht. Budget folgt Value Streams und Horizont (H1/H2/H3) — nicht Projekt- vs. Linien-Logik. WIP-Limit gilt für Change-Kapazität insgesamt.',
+   q1:'Was ist heute der effektive %-Anteil für Change-Arbeit?',
+   q2:'Ist dieser Anteil explizit vereinbart und für alle sichtbar?',
+   q3:'Was wäre ein realistischer erster Schritt zur Lean Portfolio Map?'},
+  {id:'b',label:'Themenbereich B',title:'E2E-Verantwortung',color:'th-b',
+   ref:'Folien 32–33',
+   frage:'Wer ist E2E-verantwortlich für die wichtigsten Change-Initiativen — und endet das bei der Übergabe?',
+   context:'BYD-Teams bleiben. Eine Einheit verantwortet Ergebnis, Betrieb und Weiterentwicklung. Keine Projektstaffel: kein Kontext-Reset, keine Qualitätsverluste durch Übergabe.',
+   q1:'Nennen Sie Ihre wichtigste laufende Change-Initiative — wer trägt E2E-Verantwortung?',
+   q2:'Wo endet diese Verantwortung heute? Was geht dabei verloren?',
+   q3:'Welche DVS-Ownership-Struktur wäre machbar?'},
+  {id:'c',label:'Themenbereich C',title:'Decision Rights',color:'th-c',
+   ref:'Folien 34–35',
+   frage:'Gibt es Decision Records für die letzten 5 wichtigen Entscheidungen — und kann jede Person sie in 2 Minuten finden?',
+   context:'Guardrails statt Genehmigungen: Teams operieren innerhalb von Leitplanken ohne Einzelfreigaben. Decision Records: Kontext → Was entschieden → Warum → Alternativen → Gültig bis.',
+   q1:'Welche 3 Entscheidungstypen beschäftigen Ihre Führungsebene am meisten?',
+   q2:'Welche davon könnten delegiert werden — was fehlt dafür?',
+   q3:'Was wäre Ihr erster Decision Record — für welche Entscheidung?'},
+  {id:'d',label:'Themenbereich D',title:'Synchronisation',color:'th-d',
+   ref:'Folien 36–37',
+   frage:'Wann war Ihr letztes Planning Event — und was hat es entschieden (nicht nur geplant)?',
+   context:'BYD synchronisiert intensiv — aber nur wenn es Entscheidungen und Lernen erzeugt. Big-Room nur wenn: Zielverpflichtung, Hypothesen, Risiken, Abhängigkeiten, Kapazität.',
+   q1:'Wie sieht Ihr aktueller Synchronisations-Rhythmus über FL1–FL3 aus?',
+   q2:'Welche Meetings erzeugen Entscheidungen — welche erzeugen nur Alignment-Illusion?',
+   q3:'Was wäre Ihr minimaler Operations-Rhythmus-Canvas?'}
+];
+
+const state={};
+SECTIONS.forEach(s=>{state[s.id]={prio:0,q1:'',q2:'',q3:''};});
+
+const container=document.getElementById('sections');
+
+SECTIONS.forEach(s=>{
+  const sec=document.createElement('div');
+  sec.className='section';
+  sec.id='sec-'+s.id;
+  sec.innerHTML=`
+    <div class="section-header" onclick="toggleBody('${s.id}')">
+      <span class="theme-id ${s.color}">${s.label}</span>
+      <span class="section-title">${s.title}</span>
+      <span class="prio-badge p0" id="badge-${s.id}">Priorität setzen</span>
+    </div>
+    <div class="section-body" id="body-${s.id}" style="display:none">
+      <div class="montag-frage">${s.frage}</div>
+      <p style="font-size:.8rem;color:#666;margin-bottom:14px;line-height:1.5">${s.context}</p>
+      <div class="field-label">1. ${s.q1}</div>
+      <textarea rows="2" placeholder="Ihre Antwort..." oninput="save('${s.id}','q1',this.value)"></textarea>
+      <div class="field-label">2. ${s.q2}</div>
+      <textarea rows="2" placeholder="Ihre Antwort..." oninput="save('${s.id}','q2',this.value)"></textarea>
+      <div class="field-label">3. ${s.q3}</div>
+      <textarea rows="2" placeholder="Ihre Antwort..." oninput="save('${s.id}','q3',this.value)"></textarea>
+      <div class="field-label">Priorität für diese Woche</div>
+      <div class="prio-row">
+        <button class="prio-btn p1" onclick="setPrio('${s.id}',1,this)">🔵 Priorität #1</button>
+        <button class="prio-btn p2" onclick="setPrio('${s.id}',2,this)">🟢 Priorität #2</button>
+        <button class="prio-btn p3" onclick="setPrio('${s.id}',3,this)">🟡 Priorität #3</button>
+        <button class="prio-btn p0" onclick="setPrio('${s.id}',0,this)">— Zurückstellen</button>
+      </div>
+    </div>`;
+  container.appendChild(sec);
+});
+
+function toggleBody(id){
+  const body=document.getElementById('body-'+id);
+  body.style.display=body.style.display==='none'?'block':'none';
+}
+
+function save(id,field,val){state[id][field]=val;EMBE.set('montag',state);}
+
+function setPrio(id,p,btn){
+  state[id].prio=p;
+  const sec=document.getElementById('sec-'+id);
+  sec.className='section'+(p===1?' prio-1':p===2?' prio-2':p===3?' prio-3':'');
+  const badge=document.getElementById('badge-'+id);
+  const labels=['— Zurückgestellt','Priorität #1','Priorität #2','Priorität #3'];
+  const cls=['p0','p1','p2','p3'];
+  badge.className='prio-badge '+cls[p];
+  badge.textContent=labels[p];
+  sec.querySelectorAll('.prio-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateSummary();
+  EMBE.set('montag',state);
+}
+
+function updateSummary(){
+  const sorted=SECTIONS.map(s=>({...s,prio:state[s.id].prio}))
+    .filter(s=>s.prio>0).sort((a,b)=>a.prio-b.prio);
+  const list=document.getElementById('sum-list');
+  if(!sorted.length){
+    list.innerHTML='<li><span class="sum-empty">Setzen Sie Prioritäten in den Themenbereichen oben.</span></li>';
+    return;
+  }
+  list.innerHTML=sorted.map(s=>`
+    <li>
+      <span class="sum-badge sb${s.prio}">${s.prio}</span>
+      <span class="sum-text"><strong>${s.title}</strong> — ${s.frage}</span>
+    </li>`).join('');
+}
+
+// Open first section by default
+toggleBody('a');
+
+// Init: nav bar, restore state, context hints
+(function(){
+  renderNavBar('montag');
+  // Restore saved state
+  var saved = EMBE.get('montag');
+  if (saved) {
+    Object.keys(saved).forEach(function(id) {
+      var s = saved[id];
+      if (!s) return;
+      state[id] = s;
+      var body = document.getElementById('body-' + id);
+      if (body) {
+        var tas = body.querySelectorAll('textarea');
+        if (tas[0] && s.q1) tas[0].value = s.q1;
+        if (tas[1] && s.q2) tas[1].value = s.q2;
+        if (tas[2] && s.q3) tas[2].value = s.q3;
+      }
+      if (s.prio > 0) {
+        var sec = document.getElementById('sec-' + id);
+        sec.className = 'section' + (s.prio===1?' prio-1':s.prio===2?' prio-2':s.prio===3?' prio-3':'');
+        var badge = document.getElementById('badge-' + id);
+        var labels = ['\u2014 Zur\u00fcckgestellt','Priorit\u00e4t #1','Priorit\u00e4t #2','Priorit\u00e4t #3'];
+        var cls = ['p0','p1','p2','p3'];
+        badge.className = 'prio-badge ' + cls[s.prio];
+        badge.textContent = labels[s.prio];
+        var btns = document.getElementById('body-'+id).querySelectorAll('.prio-btn');
+        btns.forEach(function(b) { b.classList.remove('active'); });
+        var prioIdx = {1:0,2:1,3:2,0:3};
+        if (btns[prioIdx[s.prio]]) btns[prioIdx[s.prio]].classList.add('active');
+      }
+    });
+    updateSummary();
+    // Restore commitment
+    var commitEl = document.getElementById('commit');
+    if (saved._commit && commitEl) commitEl.value = saved._commit;
+  }
+  // Save commitment on change
+  document.getElementById('commit').addEventListener('input', function() {
+    var current = EMBE.get('montag') || state;
+    current._commit = this.value;
+    EMBE.set('montag', current);
+  });
+
+  // Context hints from diagnose + muster
+  var diag = EMBE.get('diagnose');
+  var muster = EMBE.get('muster');
+  if (diag || muster) {
+    var hints = [];
+    if (diag) {
+      var weak = [];
+      var dtLabels = {dt1:'Entscheidungsrechte',dt2:'Informationsfluss',dt3:'Delegation',dt4:'Steuerung',dt5:'Kadenz'};
+      Object.keys(diag).forEach(function(k) {
+        if (diag[k] === 0) weak.push(dtLabels[k] + ' (Score 0)');
+      });
+      if (weak.length) hints.push('<strong>Diagnose-Handlungsbedarf:</strong> ' + weak.join(', '));
+    }
+    if (muster) {
+      var missing = [];
+      var mNames = {m1:'#1 Steuerungsforum',m2:'#2 Ressourcen-Orchestrierung',m3:'#3 Entscheidungs-Matrix',m4:'#4 Operations-Rhythmus',m5:'#5 Algedonischer Signalkanal',m6:'#6 Laterale Koordination',m7:'#7 Metrisches R\u00fcckgrat',m8:'#8 OE-Design'};
+      Object.keys(muster).forEach(function(k) {
+        if (muster[k] === 'missing') {
+          var m = mNames[k];
+          if (m) missing.push(m);
+        }
+      });
+      if (missing.length) hints.push('<strong>Fehlende Muster:</strong> ' + missing.join(', '));
+    }
+    if (diag) {
+      // Recommend relevant Themenbereich based on lowest DT scores
+      var recommend = [];
+      if (diag.dt1 === 0 || diag.dt3 === 0) recommend.push('C (Decision Rights)');
+      if (diag.dt2 === 0) recommend.push('B (E2E-Verantwortung)');
+      if (diag.dt3 === 0) recommend.push('A (Run/Change Integration)');
+      if (diag.dt4 === 0 || diag.dt5 === 0) recommend.push('D (Synchronisation)');
+      // Deduplicate
+      var unique = [];
+      recommend.forEach(function(r) { if (unique.indexOf(r) === -1) unique.push(r); });
+      if (unique.length) hints.push('<strong>Empfehlung:</strong> Themenbereich ' + unique.join(', ') + ' hat f\u00fcr Ihr Profil hohe Relevanz');
+    }
+    if (hints.length) {
+      var box = document.createElement('div');
+      box.style.cssText = 'background:#f0f7ff;border-left:3px solid #335C7C;border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:20px;font-size:.84rem;line-height:1.6;color:#434342';
+      box.innerHTML = '<div style="font-weight:700;color:#335C7C;margin-bottom:6px;font-size:.85rem">Ihr Profil-Kontext</div>' + hints.join('<br>');
+      document.querySelector('.container').insertBefore(box, document.querySelector('.intro'));
+    }
+  }
+})();
+</script>
+</body>
+</html>

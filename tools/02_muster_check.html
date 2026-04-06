@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muster-Check | HSG EMBE 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;color:#434342}
+header{background:#399477;color:#fff;padding:20px 32px}
+header h1{font-size:1.3rem;font-weight:700}
+header p{font-size:.85rem;opacity:.82;margin-top:5px}
+.container{max-width:900px;margin:0 auto;padding:24px 16px}
+.instruction{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:16px 20px;margin-bottom:20px;font-size:.9rem;line-height:1.6}
+.instruction strong{color:#399477}
+.status-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px}
+.status-item{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.cat-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#fff;background:#335C7C;border-radius:4px;padding:3px 10px;margin:20px 0 10px;display:inline-block}
+.cat-label.ops{background:#399477}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:8px;border:2px solid #e2e6ea;padding:16px;transition:border-color .15s}
+.card.ok{border-color:#399477;background:#f0faf6}
+.card.partial{border-color:#CEB200;background:#fffbee}
+.card.missing{border-color:#C94040;background:#fff5f5}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.muster-id{font-size:.75rem;font-weight:700;color:#335C7C;text-transform:uppercase}
+.muster-id.ops{color:#399477}
+.card h3{font-size:.95rem;font-weight:700;color:#434342;margin-bottom:4px;line-height:1.3}
+.card .meta{font-size:.75rem;color:#888;margin-bottom:12px}
+.card .desc{font-size:.78rem;color:#555;line-height:1.4;margin-bottom:12px}
+.btn-row{display:flex;gap:6px}
+.btn{flex:1;border:2px solid #e0e4e8;border-radius:6px;background:#fff;cursor:pointer;padding:7px 4px;font-size:.82rem;font-weight:600;text-align:center;transition:all .15s}
+.btn:hover{opacity:.85}
+.btn.ok-btn.active{border-color:#399477;background:#399477;color:#fff}
+.btn.partial-btn.active{border-color:#CEB200;background:#CEB200;color:#fff}
+.btn.missing-btn.active{border-color:#C94040;background:#C94040;color:#fff}
+.summary{background:#fff;border-radius:8px;border:1px solid #e2e6ea;padding:20px;margin-top:24px}
+.summary h2{font-size:1rem;font-weight:700;color:#335C7C;margin-bottom:14px}
+.sum-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:520px){.sum-cols{grid-template-columns:1fr}}
+.sum-col{padding:12px;border-radius:6px}
+.sum-col.ok-col{background:#f0faf6;border:1px solid #399477}
+.sum-col.partial-col{background:#fffbee;border:1px solid #CEB200}
+.sum-col.missing-col{background:#fff5f5;border:1px solid #C94040}
+.sum-col h4{font-size:.8rem;font-weight:700;margin-bottom:6px}
+.sum-col.ok-col h4{color:#399477}
+.sum-col.partial-col h4{color:#B89600}
+.sum-col.missing-col h4{color:#C94040}
+.sum-col .item{font-size:.78rem;color:#555;padding:2px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.sum-col .item:last-child{border-bottom:none}
+.empty{font-size:.78rem;color:#aaa;font-style:italic}
+.next-q{margin-top:16px;background:#f0f7ff;border-left:3px solid #335C7C;border-radius:0 6px 6px 0;padding:14px}
+.next-q h4{font-size:.85rem;font-weight:700;color:#335C7C;margin-bottom:6px}
+.next-q p{font-size:.82rem;color:#434342;line-height:1.5}
+textarea{width:100%;margin-top:8px;border:1px solid #dde;border-radius:5px;padding:8px;font-size:.82rem;font-family:inherit;resize:vertical;color:#434342}
+textarea:focus{outline:none;border-color:#335C7C}
+.reset-btn{display:block;margin:24px auto 0;padding:8px 20px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#888;font-size:.78rem;cursor:pointer;font-family:inherit;transition:all .15s}
+.reset-btn:hover{border-color:#C94040;color:#C94040}
+</style>
+</head>
+<body>
+<header>
+  <h1>Muster-Check</h1>
+  <p>HSG EMBE 2026 · Gehen Sie durch die 8 Designmuster und markieren Sie Ihren Status</p>
+</header>
+<div class="container">
+
+<div class="instruction">
+  Gehen Sie durch die 8 Muster. Markieren Sie für jedes:
+  <div class="status-row">
+    <div class="status-item">✅ <strong>Haben wir — funktioniert</strong></div>
+    <div class="status-item">🔄 <strong>Im Aufbau — teilweise vorhanden</strong></div>
+    <div class="status-item">❌ <strong>Fehlt uns — nicht vorhanden</strong></div>
+  </div>
+</div>
+
+<div class="cat-label">Governance-Muster — Wie entscheiden &amp; steuern wir?</div>
+<div class="cards" id="gov-cards"></div>
+
+<div class="cat-label ops">Operations-Muster — Wie fliessen Arbeit &amp; Information?</div>
+<div class="cards" id="ops-cards"></div>
+
+<div class="summary">
+  <h2>Zusammenfassung Ihres Muster-Profils</h2>
+  <div class="sum-cols">
+    <div class="sum-col ok-col"><h4>✅ Haben wir</h4><div id="sum-ok"><span class="empty">—</span></div></div>
+    <div class="sum-col partial-col"><h4>🔄 Im Aufbau</h4><div id="sum-partial"><span class="empty">—</span></div></div>
+    <div class="sum-col missing-col"><h4>❌ Fehlt uns</h4><div id="sum-missing"><span class="empty">—</span></div></div>
+  </div>
+  <div class="next-q">
+    <h4>Ihre zwei prioritären Lücken:</h4>
+    <p>Welche zwei Muster fehlen Ihnen am meisten? Was wäre der erste Schritt?</p>
+    <textarea id="ta-prio" rows="3" placeholder="Muster #___ weil... / Erster Schritt: ..."></textarea>
+  </div>
+</div>
+
+<button class="reset-btn" onclick="resetMuster()">Muster-Check zur&uuml;cksetzen</button>
+
+</div>
+<script src="shared.js"></script>
+<script>
+const MUSTER=[
+  {id:'m1',cat:'gov',nr:'#1',name:'Strategisches Steuerungsforum',meta:'Score 0–1 / DT #4 / Steckbrief #1 (Robert)',
+   desc:'Permanentes Forum für Stop/Start-Entscheide auf Portfolio-Ebene. Quartalsweise + monatlicher Check. Portfolio-WIP als Governance-Artefakt.'},
+  {id:'m2',cat:'gov',nr:'#2',name:'Ressourcen-Orchestrierung',meta:'Score 0–1 / DT #3 / Steckbrief #2 (Robert)',
+   desc:'Kapazitätszuweisung pro Value Stream in % (nicht Personentagen). 20% Slack als Strukturmerkmal. Verschiebung durch Steuerungsforum.'},
+  {id:'m3',cat:'gov',nr:'#3',name:'Entscheidungs-Matrix',meta:'Score 0–1 / DT #1 / Steckbrief #3 (Robert)',
+   desc:'RASIC für die Changeorganisation. «Powers reserved»: max. 10 Typen zentral. Decision Records: Kontext → Entscheidung → Gültig bis.'},
+  {id:'m4',cat:'gov',nr:'#4',name:'Operations-Rhythmus-Canvas',meta:'Score 0–1 / DT #5 / Steckbrief #4 (Robert)',
+   desc:'FL1/FL2/FL3 in Kadenz: Sprint, ART Sync/PI Planning, Strategy Review. Shared Services mit SLA-Rhythmus-Anker.'},
+  {id:'m5',cat:'ops',nr:'#5',name:'Algedonischer Signalkanal',meta:'Score 0 / DT #2 / Steckbrief #5 (Robert)',
+   desc:'Direkter Kanal für Alarm-/Korrektivsignale ohne Filterebenen. Ungefilterte Wahrheit zur Steuerungsebene (Stafford Beer, VSM).'},
+  {id:'m6',cat:'ops',nr:'#6',name:'Laterale Koordination',meta:'Score 0–1 / DT #4 / Steckbrief #6 (Robert)',
+   desc:'FL2 als echte Koordinationsebene ohne Hierarchiepfade. DoD als binäre Systemgrenze: integriert &amp; betreibbar — oder nicht fertig.'},
+  {id:'m7',cat:'ops',nr:'#7',name:'Metrisches Rückgrat (6-Pack)',meta:'Score 0–1 / DT #5 / Steckbrief #7 (Robert)',
+   desc:'Flow Velocity · Flow Efficiency · Flow Load · Flow Time · Flow Distribution · OKR Key Results. Was nicht gemessen wird, kann nicht gesteuert werden.'},
+  {id:'m8',cat:'ops',nr:'#8',name:'OE-Design (Lebensfähigkeit)',meta:'Score 0–1 / DT #1+#3 / Steckbrief #8 (Robert)',
+   desc:'Value Stream Map als Startpunkt der Re-Org. DVS: OVS → Lösung → DVS → Teams of Teams. E2E-Ownership durch Design.'}
+];
+
+const state={};
+MUSTER.forEach(m=>state[m.id]=null);
+
+function renderCards(){
+  ['gov','ops'].forEach(cat=>{
+    const container=document.getElementById(cat+'-cards');
+    MUSTER.filter(m=>m.cat===cat).forEach(m=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.id='card-'+m.id;
+      card.innerHTML=`
+        <div class="card-top">
+          <span class="muster-id${cat==='ops'?' ops':''}">${m.nr} ${cat==='gov'?'Governance':'Operations'}</span>
+        </div>
+        <h3>${m.name}</h3>
+        <div class="meta">${m.meta}</div>
+        <div class="desc">${m.desc}</div>
+        <div class="btn-row">
+          <button class="btn ok-btn" onclick="mark('${m.id}','ok',this)">✅ Haben wir</button>
+          <button class="btn partial-btn" onclick="mark('${m.id}','partial',this)">🔄 Im Aufbau</button>
+          <button class="btn missing-btn" onclick="mark('${m.id}','missing',this)">❌ Fehlt uns</button>
+        </div>`;
+      container.appendChild(card);
+    });
+  });
+}
+
+function mark(id,status,btn){
+  state[id]=status;
+  const card=document.getElementById('card-'+id);
+  card.className='card';
+  card.classList.add(status);
+  card.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateSummary();
+  EMBE.set('muster',state);
+}
+
+function resetMuster() {
+  if (!confirm('Alle Muster-Markierungen zurücksetzen?')) return;
+  Object.keys(state).forEach(function(k) { state[k] = null; });
+  document.querySelectorAll('.card').forEach(function(c) { c.className = 'card'; c.style.boxShadow = ''; });
+  document.querySelectorAll('.btn').forEach(function(b) { b.classList.remove('active'); });
+  updateSummary();
+  document.getElementById('ta-prio').value = '';
+  localStorage.removeItem('embe_muster');
+}
+
+function updateSummary(){
+  ['ok','partial','missing'].forEach(s=>{
+    const ids=Object.keys(state).filter(k=>state[k]===s);
+    const el=document.getElementById('sum-'+s);
+    if(!ids.length){el.innerHTML='<span class="empty">—</span>';return;}
+    el.innerHTML=ids.map(id=>{
+      const m=MUSTER.find(x=>x.id===id);
+      return `<div class="item">${m.nr} ${m.name}</div>`;
+    }).join('');
+  });
+}
+
+renderCards();
+
+// Init: nav bar, restore state, diagnose-based highlights
+(function(){
+  renderNavBar('muster');
+  // Restore saved muster state
+  var saved = EMBE.get('muster');
+  if (saved) {
+    Object.keys(saved).forEach(function(k) {
+      if (saved[k]) {
+        state[k] = saved[k];
+        var card = document.getElementById('card-'+k);
+        if (card) {
+          card.className = 'card ' + saved[k];
+          var btn = card.querySelector('.'+saved[k]+'-btn');
+          if (btn) btn.classList.add('active');
+        }
+      }
+    });
+    updateSummary();
+  }
+  // Diagnose-based highlights
+  var diag = EMBE.get('diagnose');
+  if (diag) {
+    var dtMuster = {dt1:['m1','m3'],dt2:['m5'],dt3:['m2','m3'],dt4:['m1','m4','m6'],dt5:['m4','m7']};
+    var highlight = [];
+    Object.keys(diag).forEach(function(dt) {
+      if (diag[dt] === 0 && dtMuster[dt]) {
+        dtMuster[dt].forEach(function(m) {
+          if (highlight.indexOf(m) === -1) highlight.push(m);
+        });
+      }
+    });
+    if (highlight.length) {
+      var names = highlight.map(function(id) {
+        var m = MUSTER.find(function(x) { return x.id === id; });
+        return m ? m.nr + ' ' + m.name : '';
+      }).filter(Boolean);
+      var hint = document.createElement('div');
+      hint.style.cssText = 'background:#fff5f5;border-left:3px solid #C94040;border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:16px;font-size:.85rem;color:#C94040';
+      hint.innerHTML = '<strong>Aus Ihrer Diagnose (Score 0):</strong> Diese Muster haben hohe Priorit\u00e4t: ' + names.join(', ');
+      document.querySelector('.container').insertBefore(hint, document.querySelector('.cat-label'));
+      highlight.forEach(function(id) {
+        var card = document.getElementById('card-'+id);
+        if (card && !state[id]) card.style.boxShadow = '0 0 0 2px #C94040';
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
